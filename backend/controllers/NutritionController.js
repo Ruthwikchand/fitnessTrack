@@ -1,20 +1,55 @@
-const Nutrition = require('../models/Nutrition');
-
+const Nutrition = require("../models/Nutrition");
+const FoodItem = require("../models/FoodItems");
 
 exports.createNutrition = async (req, res) => {
   try {
+    const { userId, mealType, foodItems, logDate } = req.body;
+
+    const processedFoodItems = [];
+
+    for (let item of foodItems) {
+      if (item.foodItemId) {
+        // Case 1: Food selected from DB
+        const food = await FoodItem.findById(item.foodItemId);
+        if (!food) continue;
+
+        const factor = item.quantity / 100;
+        processedFoodItems.push({
+          foodItemId: food._id,
+          itemName: food.itemName, // keep name too for easy display
+          quantity: item.quantity,
+          calories: food.calories * factor,
+          macros: {
+            carbs: food.macros.carbs * factor,
+            proteins: food.macros.proteins * factor,
+            fats: food.macros.fats * factor,
+          },
+        });
+      } else {
+        // Case 2: Custom food entered manually
+        processedFoodItems.push({
+          itemName: item.itemName,
+          quantity: item.quantity,
+          calories: item.calories,
+          macros: item.macros,
+        });
+      }
+    }
+
     const nutrition = new Nutrition({
-      userId: req.body.userId,
-      mealType: req.body.mealType,
-      foodItems: req.body.foodItems,
-      logDate: req.body.logDate
+      userId,
+      mealType,
+      foodItems: processedFoodItems,
+      logDate,
     });
+
     await nutrition.save();
-    res.status(201).json({ message: 'Nutrition log created successfully', nutrition });
+    res.status(201).json({ message: "Nutrition log created successfully", nutrition });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
 };
+
 
 // Get all nutrition logs for a user
 exports.getNutritionByUserId = async (req, res) => {

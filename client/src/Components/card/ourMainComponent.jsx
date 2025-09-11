@@ -52,7 +52,7 @@ const MainComponent = () => {
         <>
           <div className="col-xl-3 col-md-6">
             <Card
-              title={`${totals.calories} kcal`}
+              title={`${totals.calories.toFixed(2)} kcal`}
               content="Total Calories"
               icon="fas fa-utensils"
               backgroundColor="#e85c53"
@@ -60,7 +60,7 @@ const MainComponent = () => {
           </div>
           <div className="col-xl-3 col-md-6">
             <Card
-              title={`${totals.carbs} g`}
+              title={`${totals.carbs.toFixed(2)} g`}
               content="Total Carbs"
               icon="fas fa-bread-slice"
               backgroundColor="#e85c53"
@@ -68,7 +68,7 @@ const MainComponent = () => {
           </div>
           <div className="col-xl-3 col-md-6">
             <Card
-              title={`${totals.proteins} g`}
+              title={`${totals.proteins.toFixed(2)} g`}
               content="Total Proteins"
               icon="fas fa-drumstick-bite"
               backgroundColor="#e85c53"
@@ -76,7 +76,7 @@ const MainComponent = () => {
           </div>
           <div className="col-xl-3 col-md-6">
             <Card
-              title={`${totals.fats} g`}
+              title={`${totals.fats.toFixed(2)} g`}
               content="Total Fats"
               icon="fas fa-apple-alt"
               backgroundColor="#e85c53"

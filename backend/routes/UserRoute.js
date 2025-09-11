@@ -10,11 +10,12 @@ router.get('/check-username/:username', userController.checkUsernameUnique);
 
 router.post('/login', userController.loginUser);
 
-router.get('/me', authenticateToken, userController.getUserById);
+router.get('/me', authenticateToken, userController.getMe); 
+
+router.get('/:id', userController.getUserById); 
+
 
 router.put('/update/:id', authenticateToken, upload.single('profilePicture'), userController.updateUser);
-
-router.get('/:id', userController.getUserById);
 
 router.delete('/:id', authenticateToken, userController.deleteUser);
 

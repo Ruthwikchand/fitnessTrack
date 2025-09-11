@@ -8,15 +8,21 @@ const nutritionSchema = mongoose.Schema({
   },
   mealType: {
     type: String,
-    enum: ['breakfast', 'lunch', 'dinner', 'snacks']
+    enum: ['breakfast', 'lunch', 'dinner', 'snacks'],
+    required: true
   },
   foodItems: [{
+    foodItemId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'FoodItem',   // link to FoodItem collection
+        required: false,   // allow manual entry too
+      },
     itemName: {
       type: String,
-      required: [true, 'Please enter the food item name']
-    },
+      },
     quantity: {
-      type: Number
+      type: Number,
+      required:true
     },
     calories: {
       type: Number

@@ -69,7 +69,7 @@ const WorkoutPage = () => {
         date: new Date(),
       });
   
-      setWorkouts([response.data, ...workouts]);
+      setWorkouts([response.data.workout, ...workouts]);
       resetForm();
   
       await logProgress(userId, Number(weight), sets, reps, category);
@@ -245,7 +245,7 @@ const WorkoutPage = () => {
             <p>Loading workouts...</p>
           ) : (
             <div className="row">
-              {workouts.map(workout => (
+              {workouts.slice(0,2).map(workout => (
                 <div className="col-md-12" key={workout._id}>
                   <div className="card mb-4">
                     <div className="card-body">

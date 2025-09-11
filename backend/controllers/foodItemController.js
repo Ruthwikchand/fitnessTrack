@@ -49,12 +49,7 @@ exports.getFoodItemById = async (req, res) => {
 // Update a food item
 exports.updateFoodItem = async (req, res) => {
   try {
-    const { category } = req.body;
-
-    // Ensure category is valid
-    if (category && !validCategories.includes(category)) {
-      return res.status(400).json({ error: 'Invalid category' });
-    }
+    
 
     const foodItem = await FoodItem.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!foodItem) {

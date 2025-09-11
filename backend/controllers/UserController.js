@@ -26,7 +26,7 @@ exports.createUser = async (req, res) => {
       username: req.body.username,
       email: req.body.email,
       password: hashedPassword,
-      profilePicture: req.file ? req.file.path : null 
+      profilePicture: req.file ? `uploads/${req.file.filename}` : null
     });
 
     await user.save();
@@ -46,7 +46,7 @@ exports.updateUser = async (req, res) => {
     }
 
     if (req.file) {
-      updates.profilePicture = req.file.path; 
+      updates.profilePicture = `uploads/${req.file.filename}`; 
     }
 
     const user = await User.findByIdAndUpdate(req.params.id, updates, { new: true });
@@ -75,8 +75,20 @@ exports.loginUser = async (req, res) => {
     res.status(200).json({
       message: 'Login successful',
       token,
-      user: { id: user._id, username: user.username, email: user.email }
+      user: { id: user._id, username: user.username, email: user.email, profilePicture: user.profilePicture }
     });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+exports.getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId).select('-password'); // exclude password
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    res.status(200).json(user);
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -85,19 +97,16 @@ exports.loginUser = async (req, res) => {
 // Get user by ID
 exports.getUserById = async (req, res) => {
   try {
-    const userId = req.user.userId;
-    
-    const user = await User.findById(userId);
-
+    const user = await User.findById(req.params.id).select('-password');
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
-
     res.status(200).json(user);
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
 };
+
 
 // Delete user
 exports.deleteUser = async (req, res) => {

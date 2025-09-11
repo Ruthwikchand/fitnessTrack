@@ -5,7 +5,8 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import ProgressChart from "../../Components/progress/ProgressChart";
 import Notifications from "../../Components/Notification/Notification";
 import "./Userprofile.css";
-import { jwtDecode } from "jwt-decode";
+import {jwtDecode}  from "jwt-decode";
+const API_URL = "http://localhost:5000";
 const Userprofile = () => {
   const [user, setUser] = useState({
     profilePicture: '',
@@ -77,20 +78,45 @@ setDailyCalorieIntake(nutritionResponse.data.length);
     setShowModal(true);
   };
 
-  const handleSaveChanges = async () => {
-    try {
-      const token = localStorage.getItem('authToken');
-      await axios.put(`http://localhost:5000/FitnessTracker/users/update/${user._id}`, editUser, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      setUser(editUser);
-      setShowModal(false);
-    } catch (error) {
-      console.error("Error updating user profile:", error);
+const handleSaveChanges = async () => {
+  try {
+    const token = localStorage.getItem("authToken");
+
+    const formData = new FormData();
+    formData.append("username", editUser.username);
+    formData.append("email", editUser.email);
+    formData.append("age", editUser.age !== "" ? Number(editUser.age) : "");
+    formData.append("height", editUser.height !== "" ? Number(editUser.height) : "");
+    formData.append("weight", editUser.weight !== "" ? Number(editUser.weight) : "");
+
+    // Append the file if selected
+    if (editUser.file) {
+      formData.append("profilePicture", editUser.file);
     }
-  };
+
+    const { data } = await axios.put(
+      `http://localhost:5000/FitnessTracker/users/update/${user._id}`,
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    console.log("Updated user from backend:", data.user);
+
+    // Update state so UI reflects changes
+    setUser(data.user);
+    setEditUser({ ...data.user, file: null }); // reset file after saving
+    setShowModal(false);
+
+  } catch (error) {
+    console.error("Error updating user profile:", error.response?.data || error.message);
+  }
+};
+
 
   return (
     <div className="container profile mt-4">
@@ -100,8 +126,12 @@ setDailyCalorieIntake(nutritionResponse.data.length);
           <div className="card">
             <img
               src={
-                user.profilePicture ||
-                "https://static.vecteezy.com/system/resources/previews/002/002/253/non_2x/beautiful-woman-wearing-sunglasses-avatar-character-icon-free-vector.jpg"
+                // Check if user.profilePicture exists
+                user.profilePicture
+                  // If it does, construct the full URL
+                  ? `${API_URL}/${user.profilePicture.replace(/\\/g, '/')}`
+                  // Otherwise, use the fallback image
+                  : "https://static.vecteezy.com/system/resources/previews/002/002/253/non_2x/beautiful-woman-wearing-sunglasses-avatar-character-icon-free-vector.jpg"
               }
               alt="Profile"
               className="card-img-top rounded-circle"
@@ -165,7 +195,7 @@ setDailyCalorieIntake(nutritionResponse.data.length);
 
       {/* Modal to Edit Profile */}
       {showModal && (
-        <div className="modal show d-block " tabIndex="-1" role="dialog">
+        <div className="modal show d-block" tabIndex="-1" role="dialog">
           <div className="modal-dialog" role="document">
             <div className="modal-content">
               <div className="modal-header">
@@ -178,9 +208,40 @@ setDailyCalorieIntake(nutritionResponse.data.length);
                   <span>&times;</span>
                 </button>
               </div>
+
               <div className="modal-body">
                 <form>
-                  <div className="form-group">
+                  {/* Profile Picture Preview */}
+                  <div className="text-center mb-3">
+                    <img
+                      src={
+                      editUser.file
+                        ? URL.createObjectURL(editUser.file)
+                        : editUser.profilePicture
+                        ? `${API_URL}/${editUser.profilePicture.replace(/\\/g, '/')}`
+                        : "https://static.vecteezy.com/system/resources/previews/002/002/253/non_2x/beautiful-woman-wearing-sunglasses-avatar-character-icon-free-vector.jpg"
+                    }
+                      alt="Profile Preview"
+                      className="rounded-circle"
+                      style={{ width: "120px", height: "120px", objectFit: "cover" }}
+                    />
+                  </div>
+
+                  {/* Upload Profile Picture */}
+                  <div className="form-group mb-2">
+                    <label>Upload Profile Picture</label>
+                    <input
+                      type="file"
+                      className="form-control"
+                      accept="image/*"
+                      onChange={(e) =>
+                        setEditUser({ ...editUser, file: e.target.files[0] })
+                      }
+                    />
+                  </div>
+
+                  {/* Username */}
+                  <div className="form-group mb-2">
                     <label>Username</label>
                     <input
                       type="text"
@@ -191,7 +252,9 @@ setDailyCalorieIntake(nutritionResponse.data.length);
                       }
                     />
                   </div>
-                  <div className="form-group">
+
+                  {/* Email */}
+                  <div className="form-group mb-2">
                     <label>Email</label>
                     <input
                       type="email"
@@ -202,10 +265,13 @@ setDailyCalorieIntake(nutritionResponse.data.length);
                       }
                     />
                   </div>
-                  <div className="form-group">
+
+                  {/* Age */}
+                  <div className="form-group mb-2">
                     <label>Age</label>
                     <input
                       type="number"
+                      min="0"
                       className="form-control"
                       value={editUser.age}
                       onChange={(e) =>
@@ -213,10 +279,13 @@ setDailyCalorieIntake(nutritionResponse.data.length);
                       }
                     />
                   </div>
-                  <div className="form-group">
-                    <label>Height</label>
+
+                  {/* Height */}
+                  <div className="form-group mb-2">
+                    <label>Height (cm)</label>
                     <input
-                      type="text"
+                      type="number"
+                      min="0"
                       className="form-control"
                       value={editUser.height}
                       onChange={(e) =>
@@ -224,10 +293,13 @@ setDailyCalorieIntake(nutritionResponse.data.length);
                       }
                     />
                   </div>
-                  <div className="form-group">
-                    <label>Weight</label>
+
+                  {/* Weight */}
+                  <div className="form-group mb-2">
+                    <label>Weight (kg)</label>
                     <input
-                      type="text"
+                      type="number"
+                      min="0"
                       className="form-control"
                       value={editUser.weight}
                       onChange={(e) =>
@@ -237,6 +309,7 @@ setDailyCalorieIntake(nutritionResponse.data.length);
                   </div>
                 </form>
               </div>
+
               <div className="modal-footer">
                 <button
                   type="button"
@@ -248,8 +321,8 @@ setDailyCalorieIntake(nutritionResponse.data.length);
                 <button
                   type="button"
                   className="btn"
-                  style={{ backgroundColor: "#e85c53", color: "white" }} // Orange Save Changes button
-                  onClick={handleSaveChanges}
+                  style={{ backgroundColor: "#e85c53", color: "white" }}
+                  onClick={handleSaveChanges} // Keep your existing handleSaveChanges
                 >
                   Save Changes
                 </button>
@@ -258,6 +331,7 @@ setDailyCalorieIntake(nutritionResponse.data.length);
           </div>
         </div>
       )}
+
     </div>
   );
 };

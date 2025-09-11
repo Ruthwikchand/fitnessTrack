@@ -49,7 +49,7 @@ const Login = () => {
             <img
               src="https://images.unsplash.com/photo-1591311630200-ffa9120a540f?q=80&w=1110&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
               className="img-fluid login-image"
-              alt=" image"
+              alt="Fitness login illustration"
             />
           </div>
           <div className="col-md-12 col-lg-5 col-xl-5 offset-xl-1">
