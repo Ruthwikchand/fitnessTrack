@@ -1,20 +1,58 @@
 const express = require('express');
 const router = express.Router();
-const progressController = require('../controllers/ProgressController');
+const Progress = require('../models/Progress'); 
 
 // Create a new progress entry
-router.post('/progress', progressController.createProgress);
+router.post('/', async (req, res) => {
+  try {
+    const progress = await Progress.create(req.body);
+    res.status(201).json(progress);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
 // Get all progress entries for a user
-router.get('/progress/user/:userId', progressController.getProgressByUserId);
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const progress = await Progress.find({ userId: req.params.userId });
+    res.json(progress);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
 // Get a progress entry by ID
-router.get('/progress/:id', progressController.getProgressById);
+router.get('/:id', async (req, res) => {
+  try {
+    const progress = await Progress.findById(req.params.id);
+    if (!progress) return res.status(404).json({ message: 'Progress not found' });
+    res.json(progress);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
 // Update a progress entry
-router.put('/progress/:id', progressController.updateProgress);
+router.put('/:id', async (req, res) => {
+  try {
+    const progress = await Progress.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!progress) return res.status(404).json({ message: 'Progress not found' });
+    res.json(progress);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
 // Delete a progress entry
-router.delete('/progress/:id', progressController.deleteProgress);
+router.delete('/:id', async (req, res) => {
+  try {
+    const progress = await Progress.findByIdAndDelete(req.params.id);
+    if (!progress) return res.status(404).json({ message: 'Progress not found' });
+    res.json({ message: 'Progress deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
 module.exports = router;

@@ -1,63 +1,9 @@
 import "./HomePage.css";
-import Pixel from "../../Components/pixelSlider/pixel";
-import React, { useState } from "react";
 import Videobackground from "../../Components/Videobackground/Videobackground";
-import FAQ from "../../Components/Faqs/Faq";
-import Testimonials from "../../Components/Testimonials/Testimonials";
 
 const HomePage = () => {
-  const [faqs, setFaqs] = useState([
-    {
-      question: "What features does the Fitness Tracker app offer?",
-      answer:
-        "Our Fitness Tracker app offers a range of features including workout tracking, nutrition logging, progress monitoring, personalized dashboards, data visualization, and more. You can create, edit, and delete workout routines, log daily food intake, record your fitness progress, and view detailed analytics of your workouts and nutrition.",
-      open: false,
-    },
-    {
-      question: "How can I register for an account?",
-      answer:
-        "To register, click on the 'Sign Up' button on the home page. You'll need to provide a unique username, password, and basic profile information such as your name and email address. Once you've filled out the registration form, click 'Submit' to create your account.",
-      open: false,
-    },
-    {
-      question: "Can I track my workouts and nutrition?",
-      answer:
-        "Yes, the app allows you to track both workouts and nutrition. You can log your daily workouts, including exercise details like sets, reps, and weights, as well as your meals with nutritional information such as calories and macronutrients.",
-      open: false,
-    },
-    {
-      question: "How does the progress tracking feature work?",
-      answer:
-        "The progress tracking feature allows you to record and visualize your fitness journey. You can input your weight, body measurements, and performance metrics. The app generates graphs and charts to show your progress over time, helping you stay motivated and see the results of your efforts.",
-      open: false,
-    },
-    {
-      question: "Is the app compatible with mobile devices?",
-      answer:
-        "Yes, the app is designed to be responsive and works well on various devices, including smartphones and tablets. You can access all features and functionality from your mobile device, ensuring you stay on track with your fitness goals wherever you are.",
-      open: false,
-    },
-    {
-      question: "Can I export my fitness data?",
-      answer:
-        "Absolutely. The app allows you to generate reports of your fitness progress and nutrition data, which you can export in various formats such as PDF or CSV. This feature is useful for tracking long-term progress and sharing data with your healthcare provider or trainer.",
-      open: false,
-    },
-  ]);
-
-  const toggleFAQ = (index) => {
-    setFaqs(
-      faqs.map((faq, i) => {
-        if (i === index) {
-          faq.open = !faq.open;
-        } else {
-          faq.open = false;
-        }
-
-        return faq;
-      })
-    );
-  };
+  
+ 
 
   return (
     <>
@@ -89,9 +35,9 @@ const HomePage = () => {
         </div>
 
         {/* slider for about us */}
-        <div className="container-fluid pixel">
+        {/* <div className="container-fluid pixel">
           <Pixel />
-        </div>
+        </div> */}
 
         {/* Testimonials */}
         <div className="row text-center mt-4">

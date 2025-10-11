@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, forwardRef } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -18,34 +18,38 @@ function Workoutlist() {
       setError("Please select a date.");
       return;
     }
-  
+
     const decodedToken = jwtDecode(token);
     setLoading(true);
     setError(null);
     setUserWorkoutList([]);
-  
+
     try {
       const response = await fetch(`http://localhost:5000/FitnessTracker/workouts/user/${decodedToken.userId}`);
       if (!response.ok) throw new Error('Network response was not ok');
-      
+
       const workouts = await response.json();
       console.log('Fetched Workouts:', workouts);
-  
+
       const formattedSelectedDate = selectedDate.toISOString().split('T')[0];
       console.log('Formatted Selected Date:', formattedSelectedDate);
-  
+
       const filteringData = workouts.filter(workout => {
         const workoutDate = new Date(workout.createdAt);
-        workoutDate.setHours(0, 0, 0, 0); 
-      
+        workoutDate.setHours(0, 0, 0, 0);
+
         const selectedDateNormalized = new Date(selectedDate);
-        selectedDateNormalized.setHours(0, 0, 0, 0); 
-      
-        console.log('Comparing:', workoutDate.toISOString().split('T')[0], 'to', selectedDateNormalized.toISOString().split('T')[0]);
-        return workoutDate.getTime() === selectedDateNormalized.getTime(); 
+        selectedDateNormalized.setHours(0, 0, 0, 0);
+
+        console.log(
+          'Comparing:',
+          workoutDate.toISOString().split('T')[0],
+          'to',
+          selectedDateNormalized.toISOString().split('T')[0]
+        );
+        return workoutDate.getTime() === selectedDateNormalized.getTime();
       });
-      
-  
+
       console.log('Filtered Workouts:', filteringData);
       setUserWorkoutList(filteringData);
     } catch (err) {
@@ -54,7 +58,6 @@ function Workoutlist() {
       setLoading(false);
     }
   }
-  
 
   return (
     <div className="container" style={{ width: '70%' }}>
@@ -72,7 +75,12 @@ function Workoutlist() {
               dateFormat="yyyy-MM-dd"
             />
             <br />
-            <button onClick={getUserData}  className="btn w-100" style={{ backgroundColor: '#e85c53', color:'white'}} disabled={loading}>
+            <button
+              onClick={getUserData}
+              className="btn w-100"
+              style={{ backgroundColor: '#e85c53', color: 'white' }}
+              disabled={loading}
+            >
               {loading ? 'Loading...' : 'Fetch Workouts'}
             </button>
             {error && <div className="text-danger">{error}</div>}
@@ -95,23 +103,23 @@ function Workoutlist() {
   );
 }
 
-function CustomInput({ value, onClick }) {
-  return (
-    <div className="input-group">
-      <input
-        type="text"
-        className="form-control"
-        value={value}
-        onClick={onClick}
-        readOnly
-      />
-      <div className="input-group-append">
-        <span className="input-group-text">
-          <FaCalendarAlt />
-        </span>
-      </div>
+// ✅ forwardRef here
+const CustomInput = forwardRef(({ value, onClick }, ref) => (
+  <div className="input-group">
+    <input
+      type="text"
+      className="form-control"
+      value={value}
+      onClick={onClick}
+      ref={ref}   // forward the ref properly
+      readOnly
+    />
+    <div className="input-group-append" >
+      <span className="input-group-text" onClick={onClick}>
+        <FaCalendarAlt />
+      </span>
     </div>
-  );
-}
+  </div>
+));
 
 export default Workoutlist;

@@ -1,10 +1,36 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import "./uppernav.css";
 
 function Uppernav() {
-  const { user, logout } = useAuth(); // Get user and logout function from context
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation(); // to update navbar on route change
+
+  useEffect(() => {
+    const checkAuth = () => {
+      const token = localStorage.getItem("authToken");
+      setIsLoggedIn(!!token);
+    };
+
+    // Run once initially
+    checkAuth();
+
+    // Update when storage changes (e.g., login/logout in another tab)
+    window.addEventListener("storage", checkAuth);
+
+    // Also re-check when route changes (for same-tab login)
+    checkAuth();
+
+    return () => window.removeEventListener("storage", checkAuth);
+  }, [location]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("authToken");
+    setIsLoggedIn(false);
+    window.dispatchEvent(new Event("storage")); // trigger updates across app
+    navigate("/login");
+  };
 
   return (
     <nav className="navbar navbar-expand-lg bg-grey navbar-dark px-3">
@@ -12,6 +38,7 @@ function Uppernav() {
         <Link className="navbar-brand" to="/">
           Fitness Tracker
         </Link>
+
         <button
           className="navbar-toggler"
           type="button"
@@ -23,12 +50,10 @@ function Uppernav() {
         >
           <span className="navbar-toggler-icon"></span>
         </button>
-        <div
-          className="collapse navbar-collapse justify-content-end"
-          id="navbarNav"
-        >
+
+        <div className="collapse navbar-collapse justify-content-end" id="navbarNav">
           <ul className="navbar-nav">
-            {user ? (
+            {isLoggedIn ? (
               <>
                 <li className="nav-item">
                   <Link className="nav-link nav-link-ltr" to="/dashboard">
@@ -51,13 +76,13 @@ function Uppernav() {
                   </Link>
                 </li>
                 <li className="nav-item">
-                  <Link
-                    className="nav-link nav-link-ltr"
-                    to="/logout"
-                    onClick={logout}
+                  <button
+                    type="button"
+                    className="nav-link nav-link-ltr btn btn-link"
+                    onClick={handleLogout}
                   >
                     Logout
-                  </Link>
+                  </button>
                 </li>
               </>
             ) : (

@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Card from "../../Components/card/Card";
 import "bootstrap/dist/css/bootstrap.min.css";
-import ProgressChart from "../../Components/progress/ProgressChart";
-import Notifications from "../../Components/Notification/Notification";
+// import Notifications from "../../Components/Notification/Notification";
 import "./Userprofile.css";
 import {jwtDecode}  from "jwt-decode";
 const API_URL = "http://localhost:5000";
@@ -162,7 +161,7 @@ const handleSaveChanges = async () => {
         {/* Activity Overview Section */}
         <div className="col-md-8">
           <h4>Activity Overview</h4>
-          <Notifications userId={user._id} />
+          {/* <Notifications userId={user._id} /> */}
           <div className="row">
             <div className="col-md-6">
               <Card

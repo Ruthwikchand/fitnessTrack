@@ -15,7 +15,7 @@ const Logout = () => {
   };
 
   return (
-    <div className="logout-container">
+    <div className="logout-container" style={{top: '100px', right:"100px", textAlign: 'center'}}>
       <h2>Logging out...</h2>
       <button onClick={handleLogout} className="btn btn-primary">
         Confirm Logout
