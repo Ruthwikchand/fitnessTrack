@@ -3,13 +3,14 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import "./signup.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Signup = () => {
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [userPassword, setUserPassword] = useState("");
   const [file, setFile] = useState(null);
+  const navigate=useNavigate();
 
   const checkUsernameUnique = async (username) => {
     try {
@@ -52,6 +53,8 @@ const Signup = () => {
     try {
       await axios.request(config);
       toast.success("User Registered");
+      navigate("/login");
+      
     } catch (error) {
       console.error(error.response?.data || error.message);
       toast.error("User Not Registered");

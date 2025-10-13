@@ -130,7 +130,7 @@ const handleSaveChanges = async () => {
                   // If it does, construct the full URL
                   ? `${API_URL}/${user.profilePicture.replace(/\\/g, '/')}`
                   // Otherwise, use the fallback image
-                  : "https://static.vecteezy.com/system/resources/previews/002/002/253/non_2x/beautiful-woman-wearing-sunglasses-avatar-character-icon-free-vector.jpg"
+                  : "https://cdn5.vectorstock.com/i/thumb-large/41/59/user-avatar-with-dumbbell-icon-vector-29004159.jpg"
               }
               alt="Profile"
               className="card-img-top rounded-circle"
